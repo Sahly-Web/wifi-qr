@@ -70,6 +70,13 @@
     padding:8px 15px; border-radius:10px; cursor:copy; letter-spacing:.04em;
   }
   .pass:hover{border-color:var(--accent)}
+  .meta{
+    width:100%; border-top:1px solid var(--line); padding-top:11px;
+    display:flex; flex-direction:column; gap:5px; text-align:right;
+  }
+  .meta .row{display:flex; gap:8px; align-items:baseline; font-size:.82rem; line-height:1.35}
+  .meta .k{flex:0 0 auto; color:var(--muted); font-size:.72rem; letter-spacing:.02em}
+  .meta .v{flex:1; font-weight:600; color:var(--ink); direction:ltr; unicode-bidi:isolate; word-break:break-word}
   .tags{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
   .tag{font-size:.72rem; padding:3px 9px; border-radius:999px; background:var(--soft); color:var(--muted); border:1px solid var(--line)}
   .tag.warn{color:var(--warn); border-color:var(--warn)}
@@ -109,7 +116,6 @@
     </div>
     <div class="grow"></div>
     <div class="controls">
-      <label class="chk"><input type="checkbox" id="showInactive"> وريني غير المفعّل</label>
       <button id="refresh">تحديث</button>
       <button id="printBtn">طباعة</button>
       <button id="zip" class="primary">تحميل الكل</button>
@@ -196,6 +202,15 @@ function askKey(){
   document.getElementById('passInput').focus();
 }
 
+function metaRows(n){
+  var out = [];
+  if (n.router) out.push(['الراوتر', n.router]);
+  if (n.model && n.model !== n.router) out.push(['الموديل', n.model]);
+  if (n.location) out.push(['المكان', n.location]);
+  if (n.coverage) out.push(['التغطية', n.coverage]);
+  return out;
+}
+
 function qrText(n){
   var esc = function(s){ return String(s).replace(/([\\;,":])/g, '\\$1'); };
   return 'WIFI:T:WPA;S:' + esc(n.ssid) + ';P:' + esc(n.pass) + ';' + (n.hidden ? 'H:true;' : '') + ';';
@@ -249,10 +264,13 @@ function buildCard(n){
   var passW = g.measureText(n.pass).width;
   if (passW > W - 200) passSize = Math.max(22, Math.floor(passFont * (W - 200) / passW));
 
+  var meta = metaRows(n);
   var qrTop = PAD;
   var nameY = qrTop + QRS + 58 + nameSize;
   var passY = nameY + 30 + passSize;
-  var H = passY + 78;
+  var divY = passY + 36;
+  var rowsTop = divY + 46;
+  var H = meta.length ? rowsTop + (meta.length - 1) * 46 + 62 : passY + 78;
 
   c.width = W; c.height = H;
   g = c.getContext('2d');
@@ -276,17 +294,38 @@ function buildCard(n){
   g.font = 'bold ' + passSize + 'px Menlo, Consolas, "Courier New", monospace';
   g.fillText(n.pass, W / 2, passY);
 
+  if (meta.length){
+    g.strokeStyle = '#e3e9ed'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(150, divY); g.lineTo(W - 150, divY); g.stroke();
+
+    meta.forEach(function(m, i){
+      var y = rowsTop + i * 46;
+      g.font = '600 30px "Segoe UI", Tahoma, Arial, sans-serif';
+      var vw = g.measureText(m[1]).width;
+      g.font = '500 26px "Segoe UI", Tahoma, Arial, sans-serif';
+      var kw = g.measureText(m[0]).width;
+      var gap = 16, x = (W - (vw + gap + kw)) / 2;
+      g.textAlign = 'left';
+      g.fillStyle = '#12202b';
+      g.font = '600 30px "Segoe UI", Tahoma, Arial, sans-serif';
+      g.fillText(m[1], x, y);
+      g.fillStyle = '#7b8791';
+      g.font = '500 26px "Segoe UI", Tahoma, Arial, sans-serif';
+      g.fillText(m[0], x + vw + gap, y);
+    });
+    g.textAlign = 'center';
+  }
+
   return c;
 }
 
 function render(){
   grid.innerHTML = '';
-  var showInactive = document.getElementById('showInactive').checked;
-  var list = NETWORKS.filter(function(n){ return showInactive || n.active; });
-  if (!list.length){ setStatus('مفيش شبكات في الشيت.', true); return; }
+  var list = NETWORKS.filter(function(n){ return n.active; });
+  if (!list.length){ setStatus('مفيش شبكات مفعّلة في الشيت.', true); return; }
   list.forEach(function(n){
     var card = document.createElement('article');
-    card.className = 'card' + (n.active ? '' : ' inactive');
+    card.className = 'card';
 
     var qr = document.createElement('div'); qr.className = 'qr';
     card.appendChild(qr);
@@ -304,9 +343,20 @@ function render(){
     };
     card.appendChild(pass);
 
+    var meta = metaRows(n);
+    if (meta.length){
+      var box = document.createElement('div'); box.className = 'meta';
+      meta.forEach(function(m){
+        var row = document.createElement('div'); row.className = 'row';
+        var k = document.createElement('span'); k.className = 'k'; k.textContent = m[0];
+        var v = document.createElement('span'); v.className = 'v'; v.textContent = m[1];
+        row.appendChild(k); row.appendChild(v); box.appendChild(row);
+      });
+      card.appendChild(box);
+    }
+
     var tags = document.createElement('div'); tags.className = 'tags';
     if (n.hidden){ var t1 = document.createElement('span'); t1.className = 'tag'; t1.textContent = 'شبكة مخفية'; tags.appendChild(t1); }
-    if (!n.active){ var t2 = document.createElement('span'); t2.className = 'tag warn'; t2.textContent = 'غير مفعّلة'; tags.appendChild(t2); }
     if (tags.children.length) card.appendChild(tags);
 
     var dl = document.createElement('button'); dl.className = 'dl'; dl.textContent = 'تحميل PNG';
@@ -330,8 +380,7 @@ function downloadCanvas(canvas, name){
 }
 
 function downloadAll(){
-  var showInactive = document.getElementById('showInactive').checked;
-  var list = NETWORKS.filter(function(n){ return showInactive || n.active; });
+  var list = NETWORKS.filter(function(n){ return n.active; });
   var jobs = list.map(function(n){
     return new Promise(function(resolve){
       var canvas = buildCard(n);
@@ -401,7 +450,6 @@ function zipStore(files){
 document.getElementById('refresh').onclick = load;
 document.getElementById('zip').onclick = downloadAll;
 document.getElementById('printBtn').onclick = function(){ window.print(); };
-document.getElementById('showInactive').onchange = render;
 document.getElementById('passGo').onclick = function(){
   sessionStorage.setItem(KEY, document.getElementById('passInput').value);
   document.getElementById('modal').classList.remove('on');

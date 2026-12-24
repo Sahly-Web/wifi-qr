@@ -74,6 +74,7 @@
     width:100%; border-top:1px solid var(--line); padding-top:11px;
     display:flex; flex-direction:column; gap:5px; text-align:right;
   }
+  .meta .row.empty .v{color:#9aa7b1; font-weight:500}
   .meta .row{display:flex; gap:8px; align-items:baseline; font-size:.82rem; line-height:1.35}
   .meta .k{flex:0 0 auto; color:var(--muted); font-size:.72rem; letter-spacing:.02em}
   .meta .v{flex:1; font-weight:600; color:var(--ink); direction:ltr; unicode-bidi:isolate; word-break:break-word}
@@ -203,12 +204,13 @@ function askKey(){
 }
 
 function metaRows(n){
-  var out = [];
-  if (n.router) out.push(['الراوتر', n.router]);
-  if (n.model && n.model !== n.router) out.push(['الموديل', n.model]);
-  if (n.location) out.push(['المكان', n.location]);
-  if (n.coverage) out.push(['التغطية', n.coverage]);
-  return out;
+  var v = function(x, blank){ var t = String(x == null ? '' : x).trim(); return t || blank; };
+  return [
+    ['الراوتر', v(n.router, '—')],
+    ['الموديل', v(n.model, '—')],
+    ['المكان', v(n.location, '—')],
+    ['التغطية', v(n.coverage, 'غير مكتوبة')]
+  ];
 }
 
 function qrText(n){
@@ -319,16 +321,15 @@ function render(){
     card.appendChild(pass);
 
     var meta = metaRows(n);
-    if (meta.length){
-      var box = document.createElement('div'); box.className = 'meta';
-      meta.forEach(function(m){
-        var row = document.createElement('div'); row.className = 'row';
-        var k = document.createElement('span'); k.className = 'k'; k.textContent = m[0];
-        var v = document.createElement('span'); v.className = 'v'; v.textContent = m[1];
-        row.appendChild(k); row.appendChild(v); box.appendChild(row);
-      });
-      card.appendChild(box);
-    }
+    var box = document.createElement('div'); box.className = 'meta';
+    meta.forEach(function(m){
+      var row = document.createElement('div'); row.className = 'row';
+      if (!m[1] || m[1] === '—' || m[1] === 'غير مكتوبة') row.className = 'row empty';
+      var k = document.createElement('span'); k.className = 'k'; k.textContent = m[0];
+      var v = document.createElement('span'); v.className = 'v'; v.textContent = m[1];
+      row.appendChild(k); row.appendChild(v); box.appendChild(row);
+    });
+    card.appendChild(box);
 
     var tags = document.createElement('div'); tags.className = 'tags';
     if (n.hidden){ var t1 = document.createElement('span'); t1.className = 'tag'; t1.textContent = 'شبكة مخفية'; tags.appendChild(t1); }

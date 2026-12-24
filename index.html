@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>شبكات الواي فاي - Sprinto</title>
+<style>
+  :root{
+    --bg:#f2f5f6; --card:#ffffff; --ink:#16202a; --muted:#69757f;
+    --line:#e2e8ec; --soft:#f4f7f8; --accent:#0f9b9b; --warn:#b26a00;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#11181d; --card:#182128; --ink:#e9eff3; --muted:#93a1ac;
+           --line:#25313a; --soft:#1e2831; --accent:#3ec9c9; --warn:#e0a44a; }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,-apple-system,sans-serif;
+  }
+  header{
+    position:sticky; top:0; z-index:5; background:var(--bg);
+    border-bottom:1px solid var(--line); padding:14px 18px;
+  }
+  .bar{max-width:1200px; margin:0 auto; display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+  h1{font-size:1.15rem; margin:0; font-weight:700}
+  .sub{font-size:.8rem; color:var(--muted); margin:2px 0 0}
+  .grow{flex:1}
+  button{
+    font:inherit; font-size:.85rem; cursor:pointer; border:1px solid var(--line);
+    background:var(--card); color:var(--ink); padding:8px 14px; border-radius:10px;
+  }
+  button:hover{border-color:var(--accent); color:var(--accent)}
+  button.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  button.primary:hover{color:#fff; filter:brightness(1.05)}
+  label.chk{font-size:.82rem; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer}
+  main{max-width:1200px; margin:0 auto; padding:18px}
+  #grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:16px 14px 12px; text-align:center; display:flex; flex-direction:column;
+    align-items:center; gap:10px;
+  }
+  .card.inactive{opacity:.55}
+  .qr{background:#fff; border:1px solid var(--line); border-radius:14px; padding:8px; width:100%}
+  .qr canvas{width:100% !important; height:auto !important; display:block; border-radius:6px}
+  .qr img{display:none !important}
+  .ssid{
+    font-weight:700; font-size:1.02rem; direction:ltr; unicode-bidi:isolate;
+    word-break:break-word; margin:0;
+  }
+  .pass{
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.92rem;
+    direction:ltr; unicode-bidi:isolate; background:var(--soft); border:1px solid var(--line);
+    padding:5px 10px; border-radius:9px; cursor:copy; letter-spacing:.02em;
+  }
+  .pass:hover{border-color:var(--accent)}
+  .tags{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
+  .tag{font-size:.7rem; padding:2px 8px; border-radius:999px; background:var(--soft); color:var(--muted); border:1px solid var(--line)}
+  .tag.warn{color:var(--warn); border-color:var(--warn)}
+  .dl{font-size:.78rem; padding:6px 12px; width:100%}
+  footer{max-width:1200px; margin:0 auto; padding:6px 18px 28px; color:var(--muted); font-size:.78rem}
+  #status{font-size:.78rem; color:var(--muted)}
+  #status.err{color:#c0392b}
+  .modal{position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; padding:20px; z-index:20}
+  .modal.on{display:flex}
+  .modal .box{background:var(--card); border-radius:16px; padding:20px; max-width:360px; width:100%}
+  .modal input{width:100%; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--soft); color:var(--ink); font:inherit; margin:10px 0}
+  @media print{
+    header .controls, .dl, .modal{display:none !important}
+    body{background:#fff}
+    .card{break-inside:avoid; border-color:#ccc}
+    #grid{grid-template-columns:repeat(3,1fr)}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1>شبكات الواي فاي</h1>
+      <p class="sub">Sprinto — البيانات بتتحدث لوحدها من الشيت</p>
+    </div>
+    <div class="grow"></div>
+    <div class="controls" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+      <label class="chk"><input type="checkbox" id="showInactive"> وريني غير المفعّل</label>
+      <button id="refresh">تحديث</button>
+      <button id="zip" class="primary">تحميل الكل</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="grid"></div>
+  <p id="status">بيجيب البيانات…</p>
+</main>
+
+<footer>
+  كل كارت فيه QR بيدخل الشبكة على طول. دوس على الباسورد عشان تنسخه.
+</footer>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <b>الصفحة دي محتاجة كلمة سر</b>
+    <input id="passInput" type="password" placeholder="كلمة السر" autocomplete="current-password">
+    <div style="display:flex; gap:8px; justify-content:flex-end">
+      <button id="passGo" class="primary">دخول</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"
+        onerror="var s=document.createElement('script');s.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';s.onload=function(){if(window.render)render();};document.head.appendChild(s);"></script>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbxzBeZfxvhpBcbX090FecXsXL51pG0hgIM80K8S6UlDVQNOjgtslCqmnNwTh7EXlqJuGw/exec';
+var KEY = 'sp-wifi-key';
+var NETWORKS = [];
+var grid = document.getElementById('grid');
+var statusEl = document.getElementById('status');
+
+function setStatus(t, err){
+  statusEl.textContent = t;
+  statusEl.className = err ? 'err' : '';
+}
+
+function fetchJSON(url){
+  return fetch(url, {cache:'no-store'}).then(function(r){ return r.json(); })
+    .catch(function(){ return jsonp(url); });
+}
+
+function jsonp(url){
+  return new Promise(function(resolve, reject){
+    var name = 'cb' + Math.random().toString(36).slice(2);
+    var s = document.createElement('script');
+    window[name] = function(d){ resolve(d); delete window[name]; s.remove(); };
+    s.src = url + '&callback=' + name;
+    s.onerror = function(){ reject(new Error('network')); s.remove(); };
+    document.head.appendChild(s);
+  });
+}
+
+function apiURL(){
+  var k = sessionStorage.getItem(KEY) || '';
+  return API + '?t=' + Date.now() + (k ? '&k=' + encodeURIComponent(k) : '');
+}
+
+function load(){
+  setStatus('بيجيب البيانات…');
+  return fetchJSON(apiURL()).then(function(j){
+    if (j && j.locked){ askKey(); return; }
+    if (!j || !j.networks) throw new Error('bad');
+    NETWORKS = j.networks;
+    render();
+    var d = new Date(j.updated);
+    setStatus('آخر تحديث: ' + d.toLocaleString('ar-EG', {dateStyle:'short', timeStyle:'short'}) + ' — ' + NETWORKS.length + ' شبكة');
+  }).catch(function(){
+    setStatus('مش قادر أوصل للبيانات دلوقتي. دوس تحديث.', true);
+  });
+}
+
+function askKey(){
+  document.getElementById('modal').classList.add('on');
+  document.getElementById('passInput').focus();
+}
+
+function qrText(n){
+  var esc = function(s){ return String(s).replace(/([\\;,":])/g, '\\$1'); };
+  return 'WIFI:T:WPA;S:' + esc(n.ssid) + ';P:' + esc(n.pass) + ';' + (n.hidden ? 'H:true;' : '') + ';';
+}
+
+function fileName(n){
+  return String(n.ssid).replace(/[^\w.\-]+/g, '_') + '.png';
+}
+
+function drawQR(holder, text){
+  if (!window.QRCode){ fallbackQR(holder); return; }
+  try {
+    new QRCode(holder, {
+      text: text, width: 768, height: 768,
+      colorDark: '#000000', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } catch (e){ fallbackQR(holder); }
+}
+
+function fallbackQR(holder){
+  var c = document.createElement('canvas');
+  c.width = 300; c.height = 300;
+  var g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 300);
+  g.fillStyle = '#c0392b'; g.font = '16px sans-serif'; g.textAlign = 'center';
+  g.fillText('QR مش اتحمّل', 150, 150);
+  holder.appendChild(c);
+}
+
+function makeCanvas(text){
+  var holder = document.createElement('div');
+  new QRCode(holder, {
+    text: text, width: 768, height: 768,
+    colorDark: '#000000', colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+  return holder.querySelector('canvas');
+}
+
+function render(){
+  grid.innerHTML = '';
+  var showInactive = document.getElementById('showInactive').checked;
+  var list = NETWORKS.filter(function(n){ return showInactive || n.active; });
+  if (!list.length){ setStatus('مفيش شبكات في الشيت.', true); return; }
+  list.forEach(function(n){
+    var card = document.createElement('article');
+    card.className = 'card' + (n.active ? '' : ' inactive');
+
+    var qr = document.createElement('div'); qr.className = 'qr';
+    card.appendChild(qr);
+
+    var ssid = document.createElement('h2'); ssid.className = 'ssid'; ssid.textContent = n.ssid;
+    card.appendChild(ssid);
+
+    var pass = document.createElement('div'); pass.className = 'pass'; pass.textContent = n.pass;
+    pass.title = 'دوس للنسخ';
+    pass.onclick = function(){
+      navigator.clipboard.writeText(n.pass).then(function(){
+        pass.textContent = 'اتنسخ ✓';
+        setTimeout(function(){ pass.textContent = n.pass; }, 1200);
+      });
+    };
+    card.appendChild(pass);
+
+    var tags = document.createElement('div'); tags.className = 'tags';
+    if (n.hidden){ var t1 = document.createElement('span'); t1.className = 'tag'; t1.textContent = 'شبكة مخفية'; tags.appendChild(t1); }
+    if (!n.active){ var t2 = document.createElement('span'); t2.className = 'tag warn'; t2.textContent = 'غير مفعّلة'; tags.appendChild(t2); }
+    if (tags.children.length) card.appendChild(tags);
+
+    var dl = document.createElement('button'); dl.className = 'dl'; dl.textContent = 'تحميل PNG';
+    dl.onclick = function(){ downloadCanvas(qr.querySelector('canvas'), fileName(n)); };
+    card.appendChild(dl);
+
+    grid.appendChild(card);
+    drawQR(qr, qrText(n));
+  });
+}
+
+function downloadCanvas(canvas, name){
+  if (!canvas) return;
+  canvas.toBlob(function(blob){
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  }, 'image/png');
+}
+
+function downloadAll(){
+  var showInactive = document.getElementById('showInactive').checked;
+  var list = NETWORKS.filter(function(n){ return showInactive || n.active; });
+  var jobs = list.map(function(n){
+    return new Promise(function(resolve){
+      var canvas = makeCanvas(qrText(n));
+      if (!canvas){ resolve(null); return; }
+      canvas.toBlob(function(blob){
+        blob.arrayBuffer().then(function(buf){
+          resolve({name: fileName(n), data: new Uint8Array(buf)});
+        });
+      }, 'image/png');
+    });
+  });
+  Promise.all(jobs).then(function(all){
+    var files = all.filter(Boolean);
+    var blob = zipStore(files);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sprinto-wifi-qr.zip';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 6000);
+  });
+}
+
+var CRC = (function(){
+  var t = new Uint32Array(256);
+  for (var n = 0; n < 256; n++){
+    var c = n;
+    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(u8){
+  var c = 0xFFFFFFFF;
+  for (var i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function zipStore(files){
+  var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+  files.forEach(function(f){
+    var nameB = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    var lh = new Uint8Array(30 + nameB.length), dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true);
+    dv.setUint16(10, 0, true); dv.setUint16(12, 33, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, size, true); dv.setUint32(22, size, true);
+    dv.setUint16(26, nameB.length, true);
+    lh.set(nameB, 30);
+    parts.push(lh, f.data);
+    var ch = new Uint8Array(46 + nameB.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(12, 0, true); cv.setUint16(14, 33, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, size, true); cv.setUint32(24, size, true);
+    cv.setUint16(28, nameB.length, true); cv.setUint32(42, offset, true);
+    ch.set(nameB, 46);
+    central.push(ch);
+    offset += lh.length + size;
+  });
+  var csize = central.reduce(function(a, c){ return a + c.length; }, 0);
+  var eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, csize, true); ev.setUint32(16, offset, true);
+  return new Blob(parts.concat(central, [eocd]), {type:'application/zip'});
+}
+
+document.getElementById('refresh').onclick = load;
+document.getElementById('zip').onclick = downloadAll;
+document.getElementById('showInactive').onchange = render;
+document.getElementById('passGo').onclick = function(){
+  sessionStorage.setItem(KEY, document.getElementById('passInput').value);
+  document.getElementById('modal').classList.remove('on');
+  load();
+};
+document.getElementById('passInput').addEventListener('keydown', function(e){
+  if (e.key === 'Enter') document.getElementById('passGo').click();
+});
+
+load();
+</script>
+</body>
+</html>

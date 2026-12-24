@@ -91,6 +91,7 @@
   .modal{position:fixed; inset:0; background:rgba(9,20,27,.5); display:none; align-items:center; justify-content:center; padding:20px; z-index:20}
   .modal.on{display:flex}
   .modal .box{background:var(--card); border-radius:18px; padding:22px; max-width:370px; width:100%; box-shadow:0 20px 40px rgba(9,20,27,.2)}
+  .modal .msg{color:#c0392b; font-size:.85rem; min-height:1.1em; margin-top:6px}
   .modal input{width:100%; padding:11px; border-radius:11px; border:1px solid var(--line); background:var(--soft); color:var(--ink); font:inherit; margin:12px 0}
   .print-head{display:none}
 
@@ -141,6 +142,7 @@
 <div class="modal" id="modal">
   <div class="box">
     <b>الصفحة دي محتاجة كلمة سر</b>
+    <div id="passMsg" class="msg"></div>
     <input id="passInput" type="password" placeholder="كلمة السر" autocomplete="current-password">
     <div style="display:flex; gap:8px; justify-content:flex-end">
       <button id="passGo" class="primary">دخول</button>
@@ -179,14 +181,20 @@ function jsonp(url){
 }
 
 function apiURL(){
-  var k = sessionStorage.getItem(KEY) || '';
+  var k = localStorage.getItem(KEY) || '';
   return API + '?t=' + Date.now() + (k ? '&k=' + encodeURIComponent(k) : '');
 }
 
 function load(){
   setStatus('بيجيب البيانات…');
   return fetchJSON(apiURL()).then(function(j){
-    if (j && j.locked){ askKey(); return; }
+    if (j && j.locked){
+      grid.innerHTML = '';
+      NETWORKS = [];
+      setStatus('');
+      askKey(localStorage.getItem(KEY) ? 'كلمة السر غلط. جرّب تاني.' : '');
+      return;
+    }
     if (!j || !j.networks) throw new Error('bad');
     NETWORKS = j.networks;
     render();
@@ -198,9 +206,13 @@ function load(){
   });
 }
 
-function askKey(){
+function askKey(msg){
+  var m = document.getElementById('passMsg');
+  if (m) m.textContent = msg || '';
+  var inp = document.getElementById('passInput');
+  if (msg) inp.value = '';
   document.getElementById('modal').classList.add('on');
-  document.getElementById('passInput').focus();
+  inp.focus();
 }
 
 function metaRows(n){
@@ -427,7 +439,10 @@ document.getElementById('refresh').onclick = load;
 document.getElementById('zip').onclick = downloadAll;
 document.getElementById('printBtn').onclick = function(){ window.print(); };
 document.getElementById('passGo').onclick = function(){
-  sessionStorage.setItem(KEY, document.getElementById('passInput').value);
+  var v = document.getElementById('passInput').value.trim();
+  if (!v){ askKey('اكتب كلمة السر الأول.'); return; }
+  localStorage.setItem(KEY, v);
+  document.getElementById('passMsg').textContent = '';
   document.getElementById('modal').classList.remove('on');
   load();
 };
@@ -435,7 +450,7 @@ document.getElementById('passInput').addEventListener('keydown', function(e){
   if (e.key === 'Enter') document.getElementById('passGo').click();
 });
 
-load();
+if (localStorage.getItem(KEY)) { load(); } else { setStatus(''); askKey(''); }
 </script>
 </body>
 </html>

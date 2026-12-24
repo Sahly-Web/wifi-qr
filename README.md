@@ -1,22 +1,20 @@
 # wifi-qr
 
-QR cards for the Sprinto Wi-Fi networks.
+Printable QR cards for the office Wi-Fi networks.
 
 - Live page: https://sahly-web.github.io/wifi-qr/
-- Data: the Google Sheet "Sprinto - NETWORK & WIFI", tab **WIFI Current**, columns **G (SSID)** and **H (Password)**.
-- Backend: the Apps Script web app "Sprinto WiFi QR" (runs as the sheet owner, access: anyone). It reads only columns G and H, so the router admin logins stored in the same rows are never sent to the page.
+- The page is locked. It asks for a passphrase before it shows anything; without it the backend returns nothing at all. Ask the site owner for the phrase.
 
-Editing a name or a password in the sheet changes the card on the next page load. Nothing in this repo needs to change.
+## How it works
 
-Rows with no password are skipped, and a network that appears on more than one router gets one card. A row whose **Active?** column says `FALSE` is hidden behind the "وريني غير المفعّل" checkbox.
+- The network list lives in a private spreadsheet owned by the site owner. It is not in this repo and it is not linked from it.
+- A small Google Apps Script web app, owned by the same account, reads the sheet and serves the data as JSON. It only ever returns the fields a card needs to be printed. Router admin logins and every other field in the sheet never leave the script.
+- This repo holds one static page. It calls the script, and draws one card per network: the QR code, the network name and the password, plus a short block of router details on screen. The downloaded PNG is just the QR, the name and the password.
 
-## Adding a passphrase
+Editing a network in the spreadsheet changes its card the next time the page loads. Nothing in this repo needs to change.
 
-The page hands out Wi-Fi passwords to anyone who opens the link. To require a passphrase:
+Only rows marked active are served, so a network can be taken out of the page without deleting it. Networks with no password are skipped.
 
-1. Open the Apps Script project (script.google.com, "Sprinto WiFi QR").
-2. Project Settings -> Script Properties -> Add script property.
-3. Property `PASSPHRASE`, value = the phrase you want, then Save.
-4. Give that phrase to the people who should open the page. It is asked once per browser tab.
+## Passphrase
 
-Delete the property to remove the gate.
+The passphrase is a Script Property of the Apps Script project, not a file in this repo. Deleting that property turns the lock off; changing it locks out everyone holding the old phrase.

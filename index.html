@@ -264,13 +264,10 @@ function buildCard(n){
   var passW = g.measureText(n.pass).width;
   if (passW > W - 200) passSize = Math.max(22, Math.floor(passFont * (W - 200) / passW));
 
-  var meta = metaRows(n);
   var qrTop = PAD;
   var nameY = qrTop + QRS + 58 + nameSize;
   var passY = nameY + 30 + passSize;
-  var divY = passY + 36;
-  var rowsTop = divY + 46;
-  var H = meta.length ? rowsTop + (meta.length - 1) * 46 + 62 : passY + 78;
+  var H = passY + 78;
 
   c.width = W; c.height = H;
   g = c.getContext('2d');
@@ -293,28 +290,6 @@ function buildCard(n){
   g.fillStyle = '#1c2b36';
   g.font = 'bold ' + passSize + 'px Menlo, Consolas, "Courier New", monospace';
   g.fillText(n.pass, W / 2, passY);
-
-  if (meta.length){
-    g.strokeStyle = '#e3e9ed'; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(150, divY); g.lineTo(W - 150, divY); g.stroke();
-
-    meta.forEach(function(m, i){
-      var y = rowsTop + i * 46;
-      g.font = '600 30px "Segoe UI", Tahoma, Arial, sans-serif';
-      var vw = g.measureText(m[1]).width;
-      g.font = '500 26px "Segoe UI", Tahoma, Arial, sans-serif';
-      var kw = g.measureText(m[0]).width;
-      var gap = 16, x = (W - (vw + gap + kw)) / 2;
-      g.textAlign = 'left';
-      g.fillStyle = '#12202b';
-      g.font = '600 30px "Segoe UI", Tahoma, Arial, sans-serif';
-      g.fillText(m[1], x, y);
-      g.fillStyle = '#7b8791';
-      g.font = '500 26px "Segoe UI", Tahoma, Arial, sans-serif';
-      g.fillText(m[0], x + vw + gap, y);
-    });
-    g.textAlign = 'center';
-  }
 
   return c;
 }

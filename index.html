@@ -66,7 +66,7 @@
     box-shadow:var(--shadow); padding:var(--s4);
     display:flex; flex-direction:column; gap:var(--s3);
   }
-  .qr{background:#fff; border:1px solid var(--line); border-radius:var(--r2); padding:var(--s3); aspect-ratio:1/1; display:flex; align-items:center; justify-content:center}
+  .qr{background:#fff; border:1px solid var(--line); border-radius:var(--r2); padding:var(--s3); aspect-ratio:1/1; width:100%; max-width:240px; margin:0 auto; display:flex; align-items:center; justify-content:center}
   .qr canvas{display:block !important; width:100% !important; height:auto !important}
   .qr img{display:none !important}
   .ident{display:flex; flex-direction:column; gap:var(--s2); align-items:flex-start}
@@ -127,7 +127,7 @@
     .print-head span{float:left; font-size:9pt; color:#666}
     #grid{grid-template-columns:repeat(2,1fr); gap:6mm}
     .card{break-inside:avoid; page-break-inside:avoid; border-color:#cfd8dd; box-shadow:none}
-    .qr{border-color:#e6ebee}
+    .qr{border-color:#e6ebee; max-width:none}
   }
 </style>
 </head>
@@ -250,11 +250,11 @@ function detailGroups(n){
       ['النطاق', txt(n.speed), false]
     ]},
     { title:'الراوتر', rows:[
-      ['الراوتر', txt(n.router), false],
+      ['الاسم', txt(n.router), false],
       ['الموديل', txt(n.model), false],
       ['المكان', txt(n.location), true],
       ['التغطية', txt(n.coverage), true],
-      ['IP الراوتر', txt(n.routerIp), false]
+      ['IP', txt(n.routerIp), false]
     ]}
   ];
 }

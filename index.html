@@ -39,6 +39,14 @@
   h1{font-size:var(--fs-title); margin:0; font-weight:700; letter-spacing:-.01em}
   .grow{flex:1 1 auto}
   .controls{display:flex; gap:var(--s2); align-items:center; flex-wrap:wrap}
+  a.btn-link{
+    font:inherit; font-size:.85rem; font-weight:600; text-decoration:none;
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    padding:9px 16px; border-radius:var(--r1); min-height:40px;
+    display:inline-flex; align-items:center; justify-content:center;
+    transition:border-color .15s, color .15s;
+  }
+  a.btn-link:hover{border-color:var(--accent); color:var(--accent-ink)}
   button{
     font:inherit; font-size:.85rem; font-weight:600; cursor:pointer;
     border:1px solid var(--line); background:var(--card); color:var(--ink);
@@ -59,8 +67,8 @@
     .bar{padding:var(--s3) var(--s4); gap:var(--s3)}
     main{padding:var(--s4) var(--s4) var(--s2)}
     #grid{grid-template-columns:1fr}
-    .controls{width:100%; display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s2)}
-    .controls button{min-height:44px; padding:10px 8px}
+    .controls{width:100%; display:grid; grid-template-columns:repeat(2,1fr); gap:var(--s2)}
+    .controls button, .controls a.btn-link{min-height:44px; padding:10px 8px}
   }
 
   /* ---------- card ---------- */
@@ -147,6 +155,7 @@
     </div>
     <div class="grow"></div>
     <div class="controls">
+      <a class="btn-link" href="topology.html">مخطط الشبكة</a>
       <button id="refresh">تحديث</button>
       <button id="printBtn">طباعة</button>
       <button id="zip" class="primary">تحميل الكل</button>

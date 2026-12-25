@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>مخطط الشبكة - Sprinto</title>
+<style>
+  :root{
+    --bg:#0c141c; --panel:#111c26; --line:#22323f; --ink:#e8eef4; --muted:#8ba0b2;
+    --accent:#35d0c0; --warn:#e0a458; --err:#f0837b;
+    --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+    --r1:10px; --r2:14px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,-apple-system,sans-serif;
+    font-size:.92rem; line-height:1.5;
+  }
+  header{position:sticky; top:0; z-index:5; background:rgba(12,20,28,.94); border-bottom:1px solid var(--line); backdrop-filter:blur(6px)}
+  .bar{max-width:1400px; margin:0 auto; padding:var(--s3) var(--s5); display:flex; align-items:center; gap:var(--s4); flex-wrap:wrap}
+  .mark{font-size:.66rem; letter-spacing:.3em; font-weight:700; color:var(--accent); text-transform:uppercase}
+  h1{font-size:1.15rem; margin:0; font-weight:700}
+  .sub{color:var(--muted); font-size:.78rem; margin:0}
+  .grow{flex:1 1 auto}
+  .controls{display:flex; gap:var(--s2); align-items:center; flex-wrap:wrap}
+  button, a.btn{
+    font:inherit; font-size:.84rem; font-weight:600; cursor:pointer; text-decoration:none;
+    border:1px solid var(--line); background:var(--panel); color:var(--ink);
+    padding:9px 14px; border-radius:var(--r1); min-height:40px;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  button:hover, a.btn:hover{border-color:var(--accent); color:var(--accent)}
+  button:focus-visible, a.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  button.primary{background:var(--accent); border-color:var(--accent); color:#06231f}
+  button.primary:hover{filter:brightness(1.06); color:#06231f}
+  main{max-width:1400px; margin:0 auto; padding:var(--s4) var(--s5) var(--s6)}
+  #status{font-size:.8rem; color:var(--muted); margin:0 0 var(--s3); min-height:1.2em}
+  #status.err{color:var(--err)}
+  #stage{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--r2);
+    overflow:auto; padding:0;
+  }
+  #stage svg{display:block; width:100%; height:auto}
+  @media (max-width:900px){
+    #stage svg{width:auto; height:auto; min-width:0}
+    #stage{overflow-x:auto}
+  }
+  @media (max-width:640px){
+    .bar{padding:var(--s3) var(--s4); gap:var(--s3)}
+    main{padding:var(--s3) var(--s4) var(--s6)}
+    .controls{width:100%; display:grid; grid-template-columns:repeat(2,1fr); gap:var(--s2)}
+    .controls button, .controls a.btn{min-height:44px}
+  }
+  footer{max-width:1400px; margin:0 auto; padding:0 var(--s5) var(--s5); color:var(--muted); font-size:.78rem}
+  .modal{position:fixed; inset:0; background:rgba(6,12,17,.7); display:none; align-items:center; justify-content:center; padding:var(--s4); z-index:20}
+  .modal.on{display:flex}
+  .modal .box{background:var(--panel); border:1px solid var(--line); border-radius:var(--r2); padding:var(--s5); max-width:380px; width:100%}
+  .modal b{display:block; font-size:1.05rem; margin-bottom:var(--s2)}
+  .modal .hint{color:var(--muted); font-size:.82rem; margin:0 0 var(--s3)}
+  .modal input{width:100%; padding:11px 12px; border-radius:var(--r1); border:1px solid var(--line); background:#0b141c; color:var(--ink); font:inherit}
+  .modal .err{color:var(--err); font-size:.8rem; min-height:1.1em; margin:var(--s2) 0 0}
+  .modal button{width:100%; margin-top:var(--s3); min-height:44px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <div class="mark">Sprinto</div>
+      <h1>مخطط الشبكة</h1>
+      <p class="sub">مرسوم من شيت WIFI Current</p>
+    </div>
+    <div class="grow"></div>
+    <div class="controls">
+      <button id="btnRefresh" class="primary">تحديث</button>
+      <button id="btnPng">تحميل PNG</button>
+      <button id="btnSvg">تحميل SVG</button>
+      <a class="btn" href="index.html">بطاقات الواي فاي</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p id="status"></p>
+  <div id="stage"></div>
+</main>
+<footer>الصفحة بتقرا من شيت "WIFI Current" كل مرة تتفتح أو تدوس تحديث. الرسم بيتبع الشيت زي ما هو، حتى لو الشيت فيه خانة ناقصة أو TAKE FROM مش مظبوط.</footer>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <div class="mark">Sprinto</div>
+    <b>كلمة السر</b>
+    <p class="hint">الصفحة دي محتاجة نفس كلمة سر صفحة الواي فاي.</p>
+    <input id="passInput" type="password" autocomplete="current-password" inputmode="text" placeholder="كلمة السر">
+    <div class="err" id="passMsg"></div>
+    <button class="primary" id="passGo">دخول</button>
+  </div>
+</div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbxzBeZfxvhpBcbX090FecXsXL51pG0hgIM80K8S6UlDVQNOjgtslCqmnNwTh7EXlqJuGw/exec';
+var KEY = 'sp-wifi-key';
+var stage = document.getElementById('stage');
+var statusEl = document.getElementById('status');
+
+var C = {
+  bg:'#0c141c', panel:'#111c26', box:'#13212d', boxEdge:'#2a3d4d', line2:'#22323f',
+  ink:'#e8eef4', muted:'#8ba0b2', dim:'#5f7386',
+  accent:'#35d0c0', link:'#4a6376', warn:'#e0a458'
+};
+var BOX = {w:236, h:138, gapX:26, gapY:78, pad:12};
+var FONT = "'Segoe UI',Tahoma,'Noto Kufi Arabic',system-ui,sans-serif";
+var MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace";
+
+function setStatus(t, err){ statusEl.textContent = t || ''; statusEl.className = err ? 'err' : ''; }
+function txt(v){ return String(v == null ? '' : v).trim(); }
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fetchJSON(url){
+  return fetch(url, {cache:'no-store'}).then(function(r){ return r.json(); })
+    .catch(function(){ return jsonp(url); });
+}
+function jsonp(url){
+  return new Promise(function(resolve, reject){
+    var name = 'cb' + Math.random().toString(36).slice(2);
+    var s = document.createElement('script');
+    window[name] = function(d){ resolve(d); delete window[name]; s.remove(); };
+    s.src = url + '&callback=' + name;
+    s.onerror = function(){ reject(new Error('network')); s.remove(); };
+    document.head.appendChild(s);
+  });
+}
+function apiURL(){
+  var k = localStorage.getItem(KEY) || '';
+  return API + '?action=topology&t=' + Date.now() + (k ? '&k=' + encodeURIComponent(k) : '');
+}
+function askKey(msg){
+  document.getElementById('passMsg').textContent = msg || '';
+  var inp = document.getElementById('passInput');
+  if (msg) inp.value = '';
+  document.getElementById('modal').classList.add('on');
+  inp.focus();
+}
+document.getElementById('passGo').onclick = function(){
+  var v = document.getElementById('passInput').value.trim();
+  if (!v) return;
+  localStorage.setItem(KEY, v);
+  document.getElementById('modal').classList.remove('on');
+  load();
+};
+document.getElementById('passInput').addEventListener('keydown', function(e){
+  if (e.key === 'Enter') document.getElementById('passGo').click();
+});
+
+/* ---------------- data ---------------- */
+function splitList(s){
+  return String(s || '').split(/[,،\n]/).map(function(p){ return p.trim(); }).filter(Boolean);
+}
+function norm(s){ return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+
+function buildGraph(rows){
+  var devs = [], byKey = {};
+  rows.forEach(function(r){
+    var label = txt(r.label), model = txt(r.model);
+    var key = norm(label) + '|' + norm(model);
+    var d = byKey[key];
+    if (!d){
+      d = {key:key, label:label, model:model, ip:'', location:'', ssids:[], covs:[], speeds:[],
+           active:false, froms:[], tos:[], firstRow:r.row, kind:null, ghost:false};
+      byKey[key] = d; devs.push(d);
+    }
+    if (txt(r.ip) && !d.ip) d.ip = txt(r.ip);
+    if (txt(r.location) && !d.location) d.location = txt(r.location);
+    if (txt(r.ssid) && d.ssids.indexOf(txt(r.ssid)) < 0) d.ssids.push(txt(r.ssid));
+    if (txt(r.coverage) && d.covs.indexOf(txt(r.coverage)) < 0) d.covs.push(txt(r.coverage));
+    if (txt(r.speed) && d.speeds.indexOf(txt(r.speed)) < 0) d.speeds.push(txt(r.speed));
+    if (r.active) d.active = true;
+    splitList(r.from).forEach(function(t){ if (d.froms.indexOf(t) < 0) d.froms.push(t); });
+    splitList(r.to).forEach(function(t){ if (d.tos.indexOf(t) < 0) d.tos.push(t); });
+  });
+
+  var byName = {};
+  devs.forEach(function(d){ byName[norm(d.label)] = d; });
+  function resolve(tok){
+    var n = norm(tok);
+    if (byName[n]) return byName[n];
+    var pre = devs.filter(function(d){ return norm(d.label).indexOf(n) === 0; });
+    return pre.length === 1 ? pre[0] : null;
+  }
+  function looseHit(tok){
+    var n = norm(tok);
+    return devs.some(function(d){ return norm(d.label).indexOf(n) === 0; });
+  }
+
+  var unmatched = [];
+  devs.forEach(function(d){
+    d.parents = [];
+    d.froms.forEach(function(t){
+      if (/internet/i.test(t)) return;
+      var p = resolve(t);
+      if (p && p !== d){ if (d.parents.indexOf(p) < 0) d.parents.push(p); }
+      else if (!p) unmatched.push({device:d.label, token:t});
+    });
+    d.parent = d.parents.length ? d.parents[0] : null;
+  });
+
+  /* boxes the sheet's TO column names but gives no row of their own (the switch rooms, the gateway printer) */
+  var ghosts = [];
+  devs.forEach(function(d){
+    d.tos.forEach(function(t){
+      if (resolve(t) || looseHit(t)) return;
+      var key = norm(t);
+      if (ghosts.some(function(g){ return g.key === key; })) return;
+      ghosts.push({key:key, label:t, ghost:true, parents:[d], parent:d, active:true, ssids:[], covs:[], model:'', ip:'', froms:[], tos:[], firstRow:1e9});
+    });
+  });
+  ghosts.forEach(function(g){ devs.push(g); });
+
+  devs.forEach(function(d){ d.children = []; });
+  devs.forEach(function(d){ if (d.parent) d.parent.children.push(d); });
+  devs.forEach(function(d){
+    d.children.sort(function(a, b){ return a.firstRow - b.firstRow; });
+    d.depth = null;
+  });
+
+  var INTERNET = {key:'internet', label:'الإنترنت', ghost:false, internet:true, active:true,
+                  ssids:[], covs:[], model:'', ip:'', froms:[], tos:[], children:[], parents:[], depth:0, firstRow:-1};
+  devs.forEach(function(d){ if (!d.parent) INTERNET.children.push(d); });
+  INTERNET.children.sort(function(a, b){ return a.firstRow - b.firstRow; });
+  INTERNET.children.forEach(function(d){ d.parent = INTERNET; });
+
+  var nodes = [INTERNET].concat(devs);
+  nodes.forEach(function(n){
+    if (n === INTERNET){ n.depth = 0; return; }
+    var dep = 0, p = n.parent;
+    while (p && dep < 20){ dep++; p = p.parent; }
+    n.depth = dep;
+  });
+
+  nodes.forEach(function(n){ n.kind = kindOf(n); });
+  return {nodes:nodes, internet:INTERNET, unmatched:unmatched, ghosts:ghosts};
+}
+
+function kindOf(n){
+  if (n.internet) return 'internet';
+  var s = (n.label + ' ' + n.model).toLowerCase();
+  if (n.ghost){
+    if (/switch/.test(s)) return 'switch';
+    if (/print/.test(s)) return 'printer';
+    return 'ghost';
+  }
+  if (/dvr|nvr|xvr|camera/.test(s)) return 'dvr';
+  if (/printer|print/.test(s)) return 'printer';
+  if (/\bpc\b|desktop|laptop|computer/.test(s)) return 'pc';
+  if (/switch/.test(s)) return 'switch';
+  if (/\bap\b|access point/.test(s)) return 'ap';
+  if (/tenda/.test(s)) return 'tenda';
+  if (/router|dn8245|zxhn|gateway/.test(s)) return 'router';
+  return n.ssids.length ? 'ap' : 'device';
+}
+
+/* ---------------- layout ---------------- */
+function layout(graph){
+  var nodes = graph.nodes, cursor = 0;
+  var order = [];
+  (function walk(n){
+    if (!n.children.length){ n.slot = cursor++; }
+    else {
+      n.children.forEach(walk);
+      n.slot = (n.children[0].slot + n.children[n.children.length - 1].slot) / 2;
+    }
+    order.push(n);
+  })(graph.internet);
+
+  var maxDepth = 0;
+  nodes.forEach(function(n){ if (n.depth > maxDepth) maxDepth = n.depth; });
+  var w = Math.max(cursor, 1) * (BOX.w + BOX.gapX) - BOX.gapX;
+  nodes.forEach(function(n){
+    n.x = n.slot * (BOX.w + BOX.gapX);
+    n.y = n.depth * (BOX.h + BOX.gapY);
+  });
+  return {width: w, levels: maxDepth + 1, height: (maxDepth + 1) * (BOX.h + BOX.gapY) - BOX.gapY};
+}
+
+/* ---------------- drawing ---------------- */
+function iconPath(kind){
+  switch (kind){
+    case 'internet': return '<circle cx="0" cy="0" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M-7 0h14M0-7c3.4 3.6 3.4 10.4 0 14M0-7c-3.4 3.6-3.4 10.4 0 14" fill="none" stroke="currentColor" stroke-width="1.1"/>';
+    case 'router': return '<rect x="-8" y="-4" width="16" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M-4-4v-5M4-4v-7" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="-4" cy="-9" r="1.2" fill="currentColor"/><circle cx="4" cy="-11" r="1.2" fill="currentColor"/>';
+    case 'tenda': return '<rect x="-8" y="-4" width="16" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M-3-4v-6M3-4v-6M-3-10l3-3 3 3" stroke="currentColor" stroke-width="1.3" fill="none"/>';
+    case 'ap': return '<path d="M0 6v-4" stroke="currentColor" stroke-width="1.4"/><path d="M-5 2a7 7 0 0 1 10 0M-8-1a11 11 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="0" cy="6" r="1.4" fill="currentColor"/>';
+    case 'switch': return '<rect x="-9" y="-5" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M-6 2h3M-1 2h3M4 2h3" stroke="currentColor" stroke-width="1.3"/>';
+    case 'pc': return '<rect x="-8" y="-6" width="16" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M-4 7h8M0 4v3" stroke="currentColor" stroke-width="1.4"/>';
+    case 'dvr': return '<rect x="-8" y="-5" width="16" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="3" cy="0" r="2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M-5-1.5h4M-5 1.5h4" stroke="currentColor" stroke-width="1.2"/>';
+    case 'printer': return '<rect x="-7" y="0" width="14" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M-4-1v-6h8v6" fill="none" stroke="currentColor" stroke-width="1.4"/>';
+    default: return '<rect x="-7" y="-6" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/>';
+  }
+}
+
+function wrap(s, max){
+  s = String(s || '');
+  if (s.length <= max) return [s];
+  var words = s.split(/[,\s]+/).filter(Boolean), out = [], line = '';
+  words.forEach(function(w){
+    if ((line ? line + ', ' + w : w).length <= max) line = line ? line + ', ' + w : w;
+    else { if (line) out.push(line); line = w; }
+  });
+  if (line) out.push(line);
+  if (out.length > 2){ out = out.slice(0, 2); out[1] = out[1].replace(/[,،]$/, '') + '…'; }
+  return out;
+}
+
+function nodeText(n){
+  var lines = [];
+  lines.push({t: n.label || 'بدون اسم', s: 14, b: true, f: FONT, c: C.ink});
+  lines.push({t: n.model || 'الموديل مش مكتوب', s: 11.5, f: MONO, c: n.model ? C.muted : C.dim});
+  if (n.ip) lines.push({t: n.ip, s: 11, f: MONO, c: C.ink});
+  if (n.ghost) lines.push({t: 'مالوش صف في الشيت', s: 10.5, f: FONT, c: C.warn});
+  else lines.push({t: n.ssids.length ? ('عدد الشبكات: ' + n.ssids.length) : 'لا يبث شبكة', s: 10.5, f: FONT, c: n.ssids.length ? C.accent : C.dim});
+  var cov = n.covs.join('، ');
+  var covLines = cov ? wrap(cov, 34) : [];
+  if (!covLines.length) lines.push({t: 'التغطية غير مكتوبة', s: 10, f: FONT, c: C.dim});
+  else covLines.forEach(function(l, i){
+    lines.push({t: (i === 0 ? 'التغطية: ' : '') + l, s: 10, f: FONT, c: C.muted});
+  });
+  return lines;
+}
+
+function renderSVG(graph, lay){
+  var nodes = graph.nodes;
+  var marginX = 28, marginY = 22;
+  var headH = 92, legendH = 64;
+  var width = Math.max(lay.width, 980) + marginX * 2;
+  var height = headH + lay.height + legendH + marginY;
+  var ox = marginX, oy = headH;
+  var svg = [];
+  svg.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '" style="direction:rtl">');
+  svg.push('<defs>');
+  svg.push('<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#1b2b39"/></pattern>');
+  svg.push('<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="' + C.link + '"/></marker>');
+  svg.push('<marker id="arA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="' + C.accent + '"/></marker>');
+  svg.push('<marker id="arD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="' + C.dim + '"/></marker>');
+  svg.push('</defs>');
+  svg.push('<rect x="0" y="0" width="' + width + '" height="' + height + '" fill="' + C.bg + '"/>');
+  svg.push('<rect x="0" y="0" width="' + width + '" height="' + height + '" fill="url(#grid)"/>');
+
+  /* title block */
+  var updated = new Date(graph.updated);
+  var dateStr = updated.toLocaleDateString('ar-EG', {day:'numeric', month:'long', year:'numeric'});
+  var timeStr = updated.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+  var boxes = nodes.length - 1;
+  svg.push('<g>');
+  svg.push('<text x="' + (width - marginX) + '" y="34" text-anchor="end" font-family="' + FONT + '" font-size="12" letter-spacing="3" fill="' + C.accent + '">SPRINTO</text>');
+  svg.push('<text x="' + (width - marginX) + '" y="60" text-anchor="end" font-family="' + FONT + '" font-size="20" font-weight="700" fill="' + C.ink + '">مخطط الشبكة</text>');
+  svg.push('<text x="' + (width - marginX) + '" y="80" text-anchor="end" font-family="' + MONO + '" font-size="11" fill="' + C.muted + '">' + esc('المصدر: ' + (graph.source || 'WIFI Current')) + '</text>');
+  svg.push('<text x="' + marginX + '" y="34" text-anchor="start" font-family="' + FONT + '" font-size="11" fill="' + C.muted + '">' + esc('التاريخ: ' + dateStr + '  ' + timeStr) + '</text>');
+  svg.push('<text x="' + marginX + '" y="56" text-anchor="start" font-family="' + FONT + '" font-size="11" fill="' + C.muted + '">' + esc('عدد الصناديق: ' + boxes) + '</text>');
+  svg.push('<text x="' + marginX + '" y="78" text-anchor="start" font-family="' + FONT + '" font-size="11" fill="' + C.muted + '">' + esc('الصفوف في الشيت: ' + graph.rowCount) + '</text>');
+  svg.push('<line x1="' + marginX + '" y1="' + (headH - 12) + '" x2="' + (width - marginX) + '" y2="' + (headH - 12) + '" stroke="' + C.line2 + '" stroke-width="1"/>');
+  svg.push('</g>');
+
+  /* connectors */
+  var parts = [];
+  function cx(n){ return ox + n.x + BOX.w / 2; }
+  function top(n){ return oy + n.y; }
+  function bottom(n){ return oy + n.y + BOX.h; }
+  nodes.forEach(function(n){
+    if (n.internet) return;
+    var extra = n.parents.slice(1);
+    n.parents.forEach(function(p, i){
+      var isExtra = i > 0;
+      var accent = (p.internet && i === 0);
+      var col = isExtra ? C.dim : (accent ? C.accent : C.link);
+      var dash = isExtra ? ' stroke-dasharray="5 5"' : '';
+      var marker = isExtra ? 'arD' : (accent ? 'arA' : 'ar');
+      var x1 = cx(p), y1 = bottom(p), x2 = cx(n), y2 = top(n);
+      var midY = (y1 + y2) / 2;
+      var d;
+      if (Math.abs(x1 - x2) < 1) d = 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + (y2 - 7);
+      else d = 'M' + x1 + ' ' + y1 + ' L' + x1 + ' ' + midY + ' L' + x2 + ' ' + midY + ' L' + x2 + ' ' + (y2 - 7);
+      parts.push('<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (accent ? 2 : 1.4) + '"' + dash + ' marker-end="url(#' + marker + ')"/>');
+    });
+  });
+  svg.push('<g>' + parts.join('') + '</g>');
+
+  /* boxes */
+  var boxesSvg = [];
+  nodes.forEach(function(n){
+    var x = ox + n.x, y = oy + n.y;
+    var active = n.internet || n.active;
+    var edge = n.ghost ? C.dim : (active ? C.boxEdge : C.dim);
+    var fill = n.ghost ? 'none' : C.box;
+    var dash = (n.ghost || !active) ? ' stroke-dasharray="6 5"' : '';
+    if (n.internet){
+      edge = C.accent; fill = '#0f2630';
+    }
+    boxesSvg.push('<g>');
+    boxesSvg.push('<rect x="' + x + '" y="' + y + '" width="' + BOX.w + '" height="' + BOX.h + '" rx="10" fill="' + fill + '" stroke="' + edge + '" stroke-width="' + (n.internet ? 1.6 : 1.2) + '"' + dash + '/>');
+    boxesSvg.push('<g transform="translate(' + (x + BOX.pad + 9) + ',' + (y + BOX.h - 17) + ')" color="' + (active ? C.accent : C.dim) + '">' + iconPath(n.kind) + '</g>');
+    var lines = nodeText(n);
+    var ty = y + 22;
+    lines.forEach(function(l){
+      boxesSvg.push('<text x="' + (x + BOX.w - BOX.pad) + '" y="' + ty + '" text-anchor="end" font-family="' + l.f + '" font-size="' + l.s + '" font-weight="' + (l.b ? 700 : 400) + '" fill="' + (active ? l.c : C.dim) + '" direction="rtl">' + esc(l.t) + '</text>');
+      ty += l.s + 5.5;
+    });
+    if (!n.internet && !n.ghost && !n.active){
+      boxesSvg.push('<text x="' + (x + BOX.pad) + '" y="' + (y + 21) + '" text-anchor="start" font-family="' + FONT + '" font-size="9.5" fill="' + C.warn + '">غير مفعّل</text>');
+    }
+    boxesSvg.push('</g>');
+  });
+  svg.push('<g>' + boxesSvg.join('') + '</g>');
+
+  /* legend */
+  var ly = height - legendH + 8;
+  svg.push('<line x1="' + marginX + '" y1="' + (ly - 8) + '" x2="' + (width - marginX) + '" y2="' + (ly - 8) + '" stroke="' + C.line2 + '" stroke-width="1"/>');
+  var items = [
+    ['internet', 'الإنترنت'], ['router', 'راوتر'], ['tenda', 'تندة'], ['ap', 'اكسس بوينت'],
+    ['switch', 'سويتش'], ['pc', 'كمبيوتر'], ['dvr', 'DVR'], ['printer', 'طابعة']
+  ];
+  var lx = width - marginX;
+  items.forEach(function(it){
+    svg.push('<g transform="translate(' + (lx - 14) + ',' + (ly + 16) + ')" color="' + C.muted + '">' + iconPath(it[0]) + '</g>');
+    svg.push('<text x="' + (lx - 30) + '" y="' + (ly + 20) + '" text-anchor="end" font-family="' + FONT + '" font-size="10.5" fill="' + C.muted + '">' + esc(it[1]) + '</text>');
+    lx -= 110;
+  });
+  var legend2 = [
+    ['accent', 'المسار الرئيسي'],
+    ['link', 'تغذية جهاز'],
+    ['dim', 'تغذية إضافية أو جهاز غير مفعّل']
+  ];
+  var lx2 = marginX;
+  legend2.forEach(function(it){
+    svg.push('<line x1="' + lx2 + '" y1="' + (ly + 16) + '" x2="' + (lx2 + 26) + '" y2="' + (ly + 16) + '" stroke="' + C[it[0]] + '" stroke-width="' + (it[0] === 'accent' ? 2 : 1.4) + '"' + (it[0] === 'dim' ? ' stroke-dasharray="5 5"' : '') + ' marker-end="url(#' + (it[0] === 'accent' ? 'arA' : it[0] === 'dim' ? 'arD' : 'ar') + ')"/>');
+    svg.push('<text x="' + (lx2 + 34) + '" y="' + (ly + 20) + '" text-anchor="start" font-family="' + FONT + '" font-size="10.5" fill="' + C.muted + '">' + esc(it[1]) + '</text>');
+    lx2 += 34 + it[1].length * 6 + 26;
+  });
+
+  /* notes */
+  if (graph.unmatched.length){
+    var note = 'TAKE FROM مش مطابق لأي صف: ' + graph.unmatched.map(function(u){ return u.device + ' ← ' + u.token; }).join(' ، ');
+    svg.push('<text x="' + (width - marginX) + '" y="' + (ly + 44) + '" text-anchor="end" font-family="' + FONT + '" font-size="10.5" fill="' + C.warn + '">' + esc(note) + '</text>');
+  } else {
+    svg.push('<text x="' + (width - marginX) + '" y="' + (ly + 44) + '" text-anchor="end" font-family="' + FONT + '" font-size="10.5" fill="' + C.dim + '">' + esc('كل صندوق مربوط بجهاز مذكور في الشيت') + '</text>');
+  }
+
+  svg.push('</svg>');
+  stage.innerHTML = svg.join('');
+}
+
+/* ---------------- load ---------------- */
+var STATE = null;
+function load(){
+  setStatus('بيجيب البيانات…');
+  return fetchJSON(apiURL()).then(function(j){
+    if (j && j.locked){
+      stage.innerHTML = '';
+      setStatus('');
+      askKey(localStorage.getItem(KEY) ? 'كلمة السر غلط. جرّب تاني.' : '');
+      return;
+    }
+    if (!j || !j.rows) throw new Error('bad');
+    var rows = j.rows.filter(function(r){ return txt(r.label) || txt(r.model) || txt(r.ssid); });
+    var graph = buildGraph(rows);
+    graph.updated = j.updated || new Date().toISOString();
+    graph.source = j.source || 'WIFI Current';
+    graph.rowCount = rows.length;
+    var lay = layout(graph);
+    renderSVG(graph, lay);
+    STATE = {graph:graph, lay:lay};
+    var d = new Date(graph.updated);
+    setStatus('آخر تحديث: ' + d.toLocaleString('ar-EG', {dateStyle:'short', timeStyle:'short'}) +
+              ' — ' + (graph.nodes.length - 1) + ' جهاز من ' + rows.length + ' صف');
+  }).catch(function(e){
+    setStatus('مش قادر أوصل للبيانات دلوقتي. دوس تحديث.', true);
+  });
+}
+
+function svgEl(){ return stage.querySelector('svg'); }
+function fileName(ext){
+  var d = new Date();
+  var p = function(n){ return String(n).padStart(2, '0'); };
+  return 'sprinto-network-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.' + ext;
+}
+function download(blob, name){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+document.getElementById('btnSvg').onclick = function(){
+  var s = svgEl(); if (!s) return;
+  var xml = new XMLSerializer().serializeToString(s);
+  download(new Blob([xml], {type:'image/svg+xml;charset=utf-8'}), fileName('svg'));
+};
+document.getElementById('btnPng').onclick = function(){
+  var s = svgEl(); if (!s) return;
+  var w = +s.getAttribute('width'), h = +s.getAttribute('height');
+  var xml = new XMLSerializer().serializeToString(s);
+  var blob = new Blob([xml], {type:'image/svg+xml;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var img = new Image();
+  img.onload = function(){
+    var scale = 2;
+    var c = document.createElement('canvas');
+    c.width = w * scale; c.height = h * scale;
+    var g = c.getContext('2d');
+    g.fillStyle = C.bg; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    c.toBlob(function(b){ download(b, fileName('png')); }, 'image/png');
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); setStatus('مش قادر أطلع PNG من الرسم. جرّب تحميل SVG.', true); };
+  img.src = url;
+};
+document.getElementById('btnRefresh').onclick = load;
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'visible' && localStorage.getItem(KEY)) load();
+});
+
+if (localStorage.getItem(KEY)) { load(); } else { askKey(''); }
+</script>
+</body>
+</html>

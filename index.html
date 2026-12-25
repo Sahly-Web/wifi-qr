@@ -121,6 +121,7 @@
   .modal input:focus{outline:2px solid var(--accent); outline-offset:1px}
   .modal .msg{color:var(--err); font-size:.82rem; min-height:1.1em; margin-top:var(--s2)}
   .modal .actions{display:flex; justify-content:flex-end; margin-top:var(--s3)}
+  .modal .actions button{width:100%; min-height:44px}
 
   /* ---------- print ---------- */
   @media print{
@@ -133,7 +134,7 @@
     .print-head span{float:left; font-size:9pt; color:#666}
     #grid{grid-template-columns:repeat(2,1fr); gap:6mm}
     .card{break-inside:avoid; page-break-inside:avoid; border-color:#cfd8dd; box-shadow:none}
-    .qr{border-color:#e6ebee; max-width:none}
+    .qr{border-color:#e6ebee; max-width:none; padding:4mm}
   }
 </style>
 </head>

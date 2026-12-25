@@ -8,7 +8,7 @@ Printable QR cards for the office Wi-Fi networks.
 ## How it works
 
 - The network list lives in a private spreadsheet owned by the site owner. It is not in this repo and it is not linked from it.
-- A small Google Apps Script web app, owned by the same account, reads the sheet and serves the data as JSON. It only ever returns the fields a card needs to be printed. Router admin logins and every other field in the sheet never leave the script.
+- A small Google Apps Script web app, owned by the same account, reads the sheet and serves the data as JSON. It only ever returns the fields the page needs: the network name, the password, the band, and the router's name, model, location, coverage and LAN address. Router admin logins and every other field in the sheet never leave the script.
 - This repo holds one static page. It calls the script, and draws one card per network: the QR code, the network name and the password, plus a short block of router details on screen. The downloaded PNG is just the QR, the name and the password.
 
 Editing a network in the spreadsheet changes its card the next time the page loads. Nothing in this repo needs to change.

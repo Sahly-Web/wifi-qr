@@ -44,17 +44,15 @@
     background:var(--panel); border:1px solid var(--line); border-radius:var(--r2);
     overflow:auto; padding:0;
   }
-  #stage svg{display:block; width:100%; height:auto}
-  @media (max-width:900px){
-    #stage svg{width:auto; height:auto; min-width:0}
-    #stage{overflow-x:auto}
-  }
+  #stage svg{display:block}
   @media (max-width:640px){
     .bar{padding:var(--s3) var(--s4); gap:var(--s3)}
     main{padding:var(--s3) var(--s4) var(--s6)}
     .controls{width:100%; display:grid; grid-template-columns:repeat(2,1fr); gap:var(--s2)}
     .controls button, .controls a.btn{min-height:44px}
   }
+  .zoom{display:inline-flex; gap:6px; align-items:center}
+  .zoom button{min-width:40px; padding:9px 10px; font-family:var(--mono)}
   footer{max-width:1400px; margin:0 auto; padding:0 var(--s5) var(--s5); color:var(--muted); font-size:.78rem}
   .modal{position:fixed; inset:0; background:rgba(6,12,17,.7); display:none; align-items:center; justify-content:center; padding:var(--s4); z-index:20}
   .modal.on{display:flex}
@@ -79,6 +77,11 @@
       <button id="btnRefresh" class="primary">تحديث</button>
       <button id="btnPng">تحميل PNG</button>
       <button id="btnSvg">تحميل SVG</button>
+      <span class="zoom">
+        <button id="zoomOut" aria-label="تصغير">−</button>
+        <button id="zoomFit">ملء</button>
+        <button id="zoomIn" aria-label="تكبير">+</button>
+      </span>
       <a class="btn" href="index.html">بطاقات الواي فاي</a>
     </div>
   </div>
@@ -112,7 +115,7 @@ var C = {
   ink:'#e8eef4', muted:'#8ba0b2', dim:'#5f7386',
   accent:'#35d0c0', link:'#4a6376', warn:'#e0a458'
 };
-var BOX = {w:236, h:138, gapX:26, gapY:78, pad:12};
+var BOX = {w:196, h:132, gapX:16, gapY:62, pad:11};
 var FONT = "'Segoe UI',Tahoma,'Noto Kufi Arabic',system-ui,sans-serif";
 var MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace";
 
@@ -317,13 +320,18 @@ function wrap(s, max){
 
 function nodeText(n){
   var lines = [];
-  lines.push({t: n.label || 'بدون اسم', s: 14, b: true, f: FONT, c: C.ink});
-  lines.push({t: n.model || 'الموديل مش مكتوب', s: 11.5, f: MONO, c: n.model ? C.muted : C.dim});
+  if (n.internet){
+    lines.push({t:'الإنترنت', s:15, b:true, f:FONT, c:C.ink});
+    lines.push({t:'مصدر الخدمة', s:11, f:FONT, c:C.muted});
+    return lines;
+  }
+  lines.push({t: n.label || 'بدون اسم', s: 13.5, b: true, f: FONT, c: C.ink});
+  lines.push({t: n.model || 'الموديل مش مكتوب', s: 11, f: MONO, c: n.model ? C.muted : C.dim});
   if (n.ip) lines.push({t: n.ip, s: 11, f: MONO, c: C.ink});
   if (n.ghost) lines.push({t: 'مالوش صف في الشيت', s: 10.5, f: FONT, c: C.warn});
   else lines.push({t: n.ssids.length ? ('عدد الشبكات: ' + n.ssids.length) : 'لا يبث شبكة', s: 10.5, f: FONT, c: n.ssids.length ? C.accent : C.dim});
   var cov = n.covs.join('، ');
-  var covLines = cov ? wrap(cov, 34) : [];
+  var covLines = cov ? wrap(cov, 26) : [];
   if (!covLines.length) lines.push({t: 'التغطية غير مكتوبة', s: 10, f: FONT, c: C.dim});
   else covLines.forEach(function(l, i){
     lines.push({t: (i === 0 ? 'التغطية: ' : '') + l, s: 10, f: FONT, c: C.muted});
@@ -450,6 +458,25 @@ function renderSVG(graph, lay){
 
   svg.push('</svg>');
   stage.innerHTML = svg.join('');
+  applyZoom(null);
+}
+
+/* ---------------- zoom ---------------- */
+var ZOOM = {scale:null, manual:false};
+function svgEl(){ return stage.querySelector('svg'); }
+function fitScale(){
+  var s = svgEl(); if (!s) return 1;
+  var natural = +s.getAttribute('width');
+  var avail = Math.max(stage.clientWidth - 2, 240);
+  return Math.min(1, avail / natural);
+}
+function applyZoom(scale){
+  var s = svgEl(); if (!s) return;
+  if (scale == null) scale = ZOOM.manual ? ZOOM.scale : (window.innerWidth <= 900 ? 1 : fitScale());
+  scale = Math.max(0.25, Math.min(3, scale));
+  ZOOM.scale = scale;
+  s.style.width = Math.round(+s.getAttribute('width') * scale) + 'px';
+  s.style.height = 'auto';
 }
 
 /* ---------------- load ---------------- */
@@ -480,7 +507,6 @@ function load(){
   });
 }
 
-function svgEl(){ return stage.querySelector('svg'); }
 function fileName(ext){
   var d = new Date();
   var p = function(n){ return String(n).padStart(2, '0'); };
@@ -519,6 +545,10 @@ document.getElementById('btnPng').onclick = function(){
   img.src = url;
 };
 document.getElementById('btnRefresh').onclick = load;
+document.getElementById('zoomIn').onclick = function(){ ZOOM.manual = true; applyZoom((ZOOM.scale || 1) * 1.25); };
+document.getElementById('zoomOut').onclick = function(){ ZOOM.manual = true; applyZoom((ZOOM.scale || 1) / 1.25); };
+document.getElementById('zoomFit').onclick = function(){ ZOOM.manual = false; applyZoom(fitScale()); };
+window.addEventListener('resize', function(){ if (!ZOOM.manual) applyZoom(null); });
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible' && localStorage.getItem(KEY)) load();
 });

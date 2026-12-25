@@ -89,15 +89,14 @@
   .pass:hover{border-color:var(--accent)}
   .pass:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
-  .details{border-top:1px solid var(--line); padding-top:var(--s4); display:flex; flex-direction:column; gap:var(--s5)}
+  .details{border-top:1px solid var(--line); padding-top:var(--s4); display:flex; flex-direction:column; gap:var(--s4)}
   .group{display:flex; flex-direction:column}
   .group h3{
-    display:flex; align-items:center; gap:var(--s2); margin:0 0 var(--s2);
-    font-size:.7rem; font-weight:700; color:var(--muted);
+    margin:0 0 var(--s1); text-align:right;
+    font-size:.68rem; font-weight:700; color:var(--accent-ink);
   }
-  .group h3::after{content:""; flex:1 1 auto; height:0; border-top:1px solid var(--line)}
   .row{display:grid; grid-template-columns:5.4rem 1fr; gap:var(--s2); align-items:baseline;
-       padding:6px 0; border-bottom:1px solid var(--line)}
+       padding:7px 0; border-bottom:1px solid var(--line)}
   .group .row:last-child{border-bottom:0; padding-bottom:0}
   .k{font-size:.75rem; color:var(--muted); text-align:right}
   .v{font-size:.88rem; font-weight:600; text-align:right; direction:ltr; unicode-bidi:isolate; overflow-wrap:anywhere}

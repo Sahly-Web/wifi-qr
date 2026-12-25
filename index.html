@@ -7,94 +7,116 @@
 <title>شبكات الواي فاي - Sprinto</title>
 <style>
   :root{
-    --bg:#eef2f4; --card:#ffffff; --ink:#12202b; --muted:#6a7883;
-    --line:#e2e9ed; --soft:#f5f8f9; --accent:#0f9b9b; --accent-ink:#0b7d7d; --warn:#b26a00;
+    --bg:#f4f6f7; --card:#ffffff; --ink:#16232c; --muted:#68757e;
+    --line:#e4e9ec; --soft:#f7f9fa; --accent:#0f8f8f; --accent-ink:#0b7373;
+    --err:#b3261e;
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+    --r1:10px; --r2:14px; --r3:20px;
+    --fs-title:clamp(1.25rem,1.1rem + .6vw,1.55rem);
+    --fs-body:.9rem; --fs-label:.74rem;
+    --shadow:0 1px 2px rgba(16,32,43,.05), 0 6px 18px rgba(16,32,43,.04);
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#0f161b; --card:#182128; --ink:#e9eff3; --muted:#93a1ac;
-           --line:#25313a; --soft:#1e2831; --accent:#3ec9c9; --accent-ink:#7adcdc; --warn:#e0a44a; }
+    :root{
+      --bg:#0f161a; --card:#182227; --ink:#e9eef1; --muted:#96a3ab;
+      --line:#26333a; --soft:#1e292f; --accent:#43c6c6; --accent-ink:#8adcdc; --err:#f2a19a;
+      --shadow:0 1px 2px rgba(0,0,0,.3);
+    }
   }
   *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
   body{
     margin:0; background:var(--bg); color:var(--ink);
     font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,-apple-system,sans-serif;
-    -webkit-font-smoothing:antialiased;
+    font-size:var(--fs-body); line-height:1.5; -webkit-font-smoothing:antialiased;
   }
-  header{
-    position:sticky; top:0; z-index:5; background:var(--card);
-    border-bottom:1px solid var(--line); box-shadow:0 1px 2px rgba(16,32,43,.04);
-  }
-  .bar{
-    max-width:1280px; margin:0 auto; padding:14px 22px;
-    display:flex; flex-wrap:wrap; gap:14px; align-items:center;
-  }
-  .brand{display:flex; flex-direction:column; gap:2px}
-  .mark{
-    font-size:.66rem; letter-spacing:.28em; font-weight:700;
-    color:var(--accent); text-transform:uppercase;
-  }
-  h1{font-size:1.32rem; margin:0; font-weight:800; letter-spacing:-.01em}
-  .grow{flex:1}
-  .controls{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+
+  /* ---------- header ---------- */
+  header{position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line)}
+  .bar{max-width:1240px; margin:0 auto; padding:var(--s3) var(--s5); display:flex; align-items:center; gap:var(--s4); flex-wrap:wrap}
+  .brand{display:flex; flex-direction:column; gap:2px; min-width:0}
+  .mark{font-size:.66rem; letter-spacing:.3em; font-weight:700; color:var(--accent); text-transform:uppercase}
+  h1{font-size:var(--fs-title); margin:0; font-weight:700; letter-spacing:-.01em}
+  .grow{flex:1 1 auto}
+  .controls{display:flex; gap:var(--s2); align-items:center; flex-wrap:wrap}
   button{
-    font:inherit; font-size:.86rem; font-weight:600; cursor:pointer;
+    font:inherit; font-size:.85rem; font-weight:600; cursor:pointer;
     border:1px solid var(--line); background:var(--card); color:var(--ink);
-    padding:9px 15px; border-radius:11px; transition:border-color .15s, color .15s;
+    padding:9px 16px; border-radius:var(--r1);
+    transition:border-color .15s, color .15s, background .15s;
   }
   button:hover{border-color:var(--accent); color:var(--accent-ink)}
+  button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   button.primary{background:var(--accent); border-color:var(--accent); color:#fff}
-  button.primary:hover{color:#fff; filter:brightness(1.06)}
-  label.chk{font-size:.84rem; color:var(--muted); display:flex; align-items:center; gap:7px; cursor:pointer; padding:0 4px}
-  main{max-width:1280px; margin:0 auto; padding:26px 22px 10px}
-  #grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px}
+  button.primary:hover{color:#fff; filter:brightness(1.05)}
+
+  /* ---------- page ---------- */
+  main{max-width:1240px; margin:0 auto; padding:var(--s5) var(--s5) var(--s2)}
+  .print-head{display:none}
+  #grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:var(--s4)}
+  @media (max-width:640px){
+    .bar{padding:var(--s3) var(--s4)}
+    main{padding:var(--s4) var(--s4) var(--s2)}
+    #grid{grid-template-columns:1fr}
+  }
+
+  /* ---------- card ---------- */
   .card{
-    background:var(--card); border:1px solid var(--line); border-radius:20px;
-    padding:16px 16px 15px; text-align:center; display:flex; flex-direction:column;
-    align-items:center; gap:13px; box-shadow:0 1px 3px rgba(16,32,43,.05);
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r3);
+    box-shadow:var(--shadow); padding:var(--s4);
+    display:flex; flex-direction:column; gap:var(--s3);
   }
-  .card.inactive{opacity:.55}
-  .qr{
-    background:#fff; border:1px solid var(--line); border-radius:14px;
-    padding:16px; width:100%;
-  }
+  .qr{background:#fff; border:1px solid var(--line); border-radius:var(--r2); padding:var(--s3); aspect-ratio:1/1; display:flex; align-items:center; justify-content:center}
   .qr canvas{display:block !important; width:100% !important; height:auto !important}
   .qr img{display:none !important}
+  .ident{display:flex; flex-direction:column; gap:var(--s2); align-items:flex-start}
   .ssid{
-    font-weight:800; font-size:1.34rem; color:var(--ink); line-height:1.2;
-    direction:ltr; unicode-bidi:isolate; word-break:break-word; margin:0; letter-spacing:-.01em;
+    margin:0; font-size:1.16rem; font-weight:700; line-height:1.25;
+    direction:ltr; unicode-bidi:isolate; text-align:right; word-break:break-word;
   }
+  .tags{display:flex; gap:6px; flex-wrap:wrap}
+  .tag{font-size:.7rem; font-weight:600; padding:2px 9px; border-radius:999px; background:var(--soft); color:var(--muted); border:1px solid var(--line)}
   .pass{
-    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:1.12rem; font-weight:700;
-    color:var(--ink); direction:ltr; unicode-bidi:isolate;
-    background:var(--soft); border:1px solid var(--line);
-    padding:8px 15px; border-radius:10px; cursor:copy; letter-spacing:.04em;
+    align-self:stretch; font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:1rem; font-weight:600; direction:ltr; unicode-bidi:isolate; text-align:center;
+    background:var(--soft); border:1px solid var(--line); border-radius:var(--r1);
+    padding:9px 12px; cursor:copy; letter-spacing:.03em; word-break:break-all;
   }
   .pass:hover{border-color:var(--accent)}
-  .meta{
-    width:100%; border-top:1px solid var(--line); padding-top:11px;
-    display:flex; flex-direction:column; gap:5px; text-align:right;
-  }
-  .meta .row.empty .v{color:#9aa7b1; font-weight:500}
-  .meta .row{display:flex; gap:8px; align-items:baseline; font-size:.82rem; line-height:1.35}
-  .meta .k{flex:0 0 auto; color:var(--muted); font-size:.72rem; letter-spacing:.02em}
-  .meta .v{flex:1; font-weight:600; color:var(--ink); direction:ltr; unicode-bidi:isolate; word-break:break-word}
-  .tags{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
-  .tag{font-size:.72rem; padding:3px 9px; border-radius:999px; background:var(--soft); color:var(--muted); border:1px solid var(--line)}
-  .tag.warn{color:var(--warn); border-color:var(--warn)}
-  .dl{font-size:.8rem; padding:7px 12px; width:100%; color:var(--muted)}
-  footer{
-    max-width:1280px; margin:0 auto; padding:14px 22px 34px;
-    color:var(--muted); font-size:.78rem; display:flex; gap:14px; flex-wrap:wrap;
-  }
-  #status{font-size:.8rem; color:var(--muted); margin:16px 0 0}
-  #status.err{color:#c0392b}
-  .modal{position:fixed; inset:0; background:rgba(9,20,27,.5); display:none; align-items:center; justify-content:center; padding:20px; z-index:20}
-  .modal.on{display:flex}
-  .modal .box{background:var(--card); border-radius:18px; padding:22px; max-width:370px; width:100%; box-shadow:0 20px 40px rgba(9,20,27,.2)}
-  .modal .msg{color:#c0392b; font-size:.85rem; min-height:1.1em; margin-top:6px}
-  .modal input{width:100%; padding:11px; border-radius:11px; border:1px solid var(--line); background:var(--soft); color:var(--ink); font:inherit; margin:12px 0}
-  .print-head{display:none}
+  .pass:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
+  .details{border-top:1px solid var(--line); padding-top:var(--s3); display:flex; flex-direction:column; gap:var(--s3)}
+  .group{display:flex; flex-direction:column; gap:6px}
+  .group h3{
+    margin:0; font-size:var(--fs-label); font-weight:700; letter-spacing:.06em;
+    color:var(--muted); text-transform:uppercase;
+  }
+  .row{display:grid; grid-template-columns:5.6rem 1fr; gap:var(--s2); align-items:baseline}
+  .k{font-size:var(--fs-label); color:var(--muted)}
+  .v{font-size:.86rem; font-weight:600; word-break:break-word; direction:ltr; unicode-bidi:isolate; text-align:right}
+  .v.txt{direction:rtl; unicode-bidi:plaintext; text-align:right; font-weight:500}
+  .row.empty .v{color:var(--muted); font-weight:400}
+  .row.empty .v::before{content:"غير مكتوب"}
+
+  .dl{margin-top:auto; width:100%; font-size:.82rem; color:var(--muted); font-weight:600}
+
+  footer{max-width:1240px; margin:0 auto; padding:var(--s3) var(--s5) var(--s6); color:var(--muted); font-size:.78rem; display:flex; gap:var(--s4); flex-wrap:wrap}
+  #status{font-size:.82rem; color:var(--muted); margin:var(--s4) 0 0; min-height:1.2em}
+  #status.err{color:var(--err)}
+
+  /* ---------- passphrase screen ---------- */
+  .modal{position:fixed; inset:0; background:rgba(10,22,28,.55); display:none; align-items:center; justify-content:center; padding:var(--s4); z-index:20}
+  .modal.on{display:flex}
+  .modal .box{background:var(--card); border-radius:var(--r3); padding:var(--s5); max-width:380px; width:100%; box-shadow:0 24px 48px rgba(9,20,27,.22)}
+  .modal .mark{margin-bottom:var(--s2)}
+  .modal b{display:block; font-size:1.05rem; font-weight:700; margin-bottom:var(--s1)}
+  .modal .hint{color:var(--muted); font-size:.82rem; margin:var(--s2) 0 0}
+  .modal input{width:100%; padding:11px 12px; border-radius:var(--r1); border:1px solid var(--line); background:var(--soft); color:var(--ink); font:inherit; margin:var(--s3) 0 0}
+  .modal input:focus{outline:2px solid var(--accent); outline-offset:1px}
+  .modal .msg{color:var(--err); font-size:.82rem; min-height:1.1em; margin-top:var(--s2)}
+  .modal .actions{display:flex; justify-content:flex-end; margin-top:var(--s3)}
+
+  /* ---------- print ---------- */
   @media print{
     @page{ size:A4; margin:10mm }
     body{background:#fff}
@@ -139,12 +161,14 @@
   <span>دوس على الباسورد عشان تنسخه.</span>
 </footer>
 
-<div class="modal" id="modal">
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="passTitle">
   <div class="box">
-    <b>الصفحة دي محتاجة كلمة سر</b>
-    <div id="passMsg" class="msg"></div>
-    <input id="passInput" type="password" placeholder="كلمة السر" autocomplete="current-password">
-    <div style="display:flex; gap:8px; justify-content:flex-end">
+    <span class="mark">Sprinto</span>
+    <b id="passTitle">الصفحة دي محتاجة كلمة سر</b>
+    <p class="hint">اكتب كلمة السر عشان تشوف شبكات الواي فاي وتحمّل الكروت.</p>
+    <input id="passInput" type="password" placeholder="كلمة السر" autocomplete="current-password" aria-label="كلمة السر">
+    <div id="passMsg" class="msg" role="alert"></div>
+    <div class="actions">
       <button id="passGo" class="primary">دخول</button>
     </div>
   </div>
@@ -215,13 +239,23 @@ function askKey(msg){
   inp.focus();
 }
 
-function metaRows(n){
-  var v = function(x, blank){ var t = String(x == null ? '' : x).trim(); return t || blank; };
+function txt(v){ return String(v == null ? '' : v).trim(); }
+
+/* Detail rows: the sheet columns a technician needs, nothing else.
+   Network: band/speed (K). Router: name (A), model (B), location (F),
+   coverage (J), LAN IP (P). Columns M, N, O, R, S and T never arrive. */
+function detailGroups(n){
   return [
-    ['الراوتر', v(n.router, '—')],
-    ['الموديل', v(n.model, '—')],
-    ['المكان', v(n.location, '—')],
-    ['التغطية', v(n.coverage, 'غير مكتوبة')]
+    { title:'الشبكة', rows:[
+      ['النطاق', txt(n.speed), false]
+    ]},
+    { title:'الراوتر', rows:[
+      ['الراوتر', txt(n.router), false],
+      ['الموديل', txt(n.model), false],
+      ['المكان', txt(n.location), true],
+      ['التغطية', txt(n.coverage), true],
+      ['IP الراوتر', txt(n.routerIp), false]
+    ]}
   ];
 }
 
@@ -256,13 +290,14 @@ function fallbackQR(holder){
   c.width = 300; c.height = 300;
   var g = c.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 300);
-  g.fillStyle = '#c0392b'; g.font = '16px sans-serif'; g.textAlign = 'center';
+  g.fillStyle = '#b3261e'; g.font = '16px sans-serif'; g.textAlign = 'center';
   g.fillText('QR مش اتحمّل', 150, 150);
   holder.appendChild(c);
 }
 
-/* The card image: a clean white sheet, QR on top with a wide white margin,
-   the network name in bold under it, the password under that. */
+/* The downloaded card - agreed format, unchanged: a clean white sheet,
+   QR on top with a wide white margin, the network name in bold under it,
+   the password under that. Nothing else goes into this image. */
 function buildCard(n){
   var W = 990, PAD = 110, QRS = 768;
   var nameFont = 58, passFont = 46;
@@ -319,11 +354,19 @@ function render(){
     var qr = document.createElement('div'); qr.className = 'qr';
     card.appendChild(qr);
 
+    var ident = document.createElement('div'); ident.className = 'ident';
     var ssid = document.createElement('h2'); ssid.className = 'ssid'; ssid.textContent = n.ssid;
-    card.appendChild(ssid);
+    ident.appendChild(ssid);
+    if (n.hidden){
+      var tags = document.createElement('div'); tags.className = 'tags';
+      var t1 = document.createElement('span'); t1.className = 'tag'; t1.textContent = 'شبكة مخفية';
+      tags.appendChild(t1); ident.appendChild(tags);
+    }
+    card.appendChild(ident);
 
     var pass = document.createElement('div'); pass.className = 'pass'; pass.textContent = n.pass;
     pass.title = 'دوس للنسخ';
+    pass.tabIndex = 0;
     pass.onclick = function(){
       navigator.clipboard.writeText(n.pass).then(function(){
         pass.textContent = 'اتنسخ ✓';
@@ -332,20 +375,20 @@ function render(){
     };
     card.appendChild(pass);
 
-    var meta = metaRows(n);
-    var box = document.createElement('div'); box.className = 'meta';
-    meta.forEach(function(m){
-      var row = document.createElement('div'); row.className = 'row';
-      if (!m[1] || m[1] === '—' || m[1] === 'غير مكتوبة') row.className = 'row empty';
-      var k = document.createElement('span'); k.className = 'k'; k.textContent = m[0];
-      var v = document.createElement('span'); v.className = 'v'; v.textContent = m[1];
-      row.appendChild(k); row.appendChild(v); box.appendChild(row);
+    var details = document.createElement('div'); details.className = 'details';
+    detailGroups(n).forEach(function(g){
+      var box = document.createElement('div'); box.className = 'group';
+      var h = document.createElement('h3'); h.textContent = g.title; box.appendChild(h);
+      g.rows.forEach(function(r){
+        var row = document.createElement('div'); row.className = 'row';
+        var k = document.createElement('span'); k.className = 'k'; k.textContent = r[0];
+        var v = document.createElement('span'); v.className = 'v' + (r[2] ? ' txt' : '');
+        if (r[1]) { v.textContent = r[1]; } else { row.className = 'row empty'; v.textContent = ''; }
+        row.appendChild(k); row.appendChild(v); box.appendChild(row);
+      });
+      details.appendChild(box);
     });
-    card.appendChild(box);
-
-    var tags = document.createElement('div'); tags.className = 'tags';
-    if (n.hidden){ var t1 = document.createElement('span'); t1.className = 'tag'; t1.textContent = 'شبكة مخفية'; tags.appendChild(t1); }
-    if (tags.children.length) card.appendChild(tags);
+    card.appendChild(details);
 
     var dl = document.createElement('button'); dl.className = 'dl'; dl.textContent = 'تحميل PNG';
     dl.onclick = function(){ downloadCanvas(buildCard(n), fileName(n)); };

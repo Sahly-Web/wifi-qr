@@ -235,7 +235,7 @@ function buildGraph(rows){
                   ssids:[], covs:[], model:'', ip:'', froms:[], tos:[], children:[], parents:[], depth:0, firstRow:-1};
   devs.forEach(function(d){ if (!d.parent) INTERNET.children.push(d); });
   INTERNET.children.sort(function(a, b){ return a.firstRow - b.firstRow; });
-  INTERNET.children.forEach(function(d){ d.parent = INTERNET; });
+  INTERNET.children.forEach(function(d){ d.parent = INTERNET; d.parents = [INTERNET]; });
 
   var nodes = [INTERNET].concat(devs);
   nodes.forEach(function(n){

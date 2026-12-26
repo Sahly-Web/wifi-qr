@@ -188,12 +188,21 @@ function buildGraph(rows){
   });
 
   var byName = {};
-  devs.forEach(function(d){ byName[norm(d.label)] = d; });
+  devs.forEach(function(d){
+    var k = norm(d.label);
+    (byName[k] = byName[k] || []).push(d);
+  });
+  /* one label can sit on two rows (an old and a new box with the same name):
+     an active box wins, otherwise the first row in the sheet */
+  function pick(list){
+    for (var i = 0; i < list.length; i++) if (list[i].active) return list[i];
+    return list[0];
+  }
   function resolve(tok){
     var n = norm(tok);
-    if (byName[n]) return byName[n];
+    if (byName[n]) return pick(byName[n]);
     var pre = devs.filter(function(d){ return norm(d.label).indexOf(n) === 0; });
-    return pre.length === 1 ? pre[0] : null;
+    return pre.length ? pick(pre) : null;
   }
   function looseHit(tok){
     var n = norm(tok);
